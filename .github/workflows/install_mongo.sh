@@ -13,7 +13,7 @@ MONGODB="$1"
 MONGOSH=2.5.1
 
 # Determine build name based on version
-if [[ "$MONGODB" =~ ^(6.0|7.0|8.0) ]]; then
+if [[ "$MONGODB" =~ ^(6.0|7.0|8.0|9.0) ]]; then
   mongodb_build="mongodb-linux-x86_64-ubuntu2204-${MONGODB}"
 elif [[ "$MONGODB" =~ ^(4.4|5.0) ]]; then
   mongodb_build="mongodb-linux-x86_64-ubuntu2004-${MONGODB}"
