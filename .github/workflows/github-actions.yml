@@ -18,6 +18,7 @@ env:
   MONGODB_6_0: "6.0.22"
   MONGODB_7_0: "7.0.19"
   MONGODB_8_0: "8.0.9"
+  MONGODB_9_0: "9.0.8"
 
   PYMONGO_4_8:  "4.8.0"
   PYMONGO_4_10: "4.10.1"
@@ -25,10 +26,11 @@ env:
   PYMONGO_4_15: "4.15.5"
   PYMONGO_4_16: "4.16.0"
   PYMONGO_4_17: "4.17.0"
+  PYMONGO_4_20: "4.20.2"
 
   MAIN_PYTHON_VERSION: "3.14"
-  MAIN_MONGODB_VERSION: $MONGODB_8_0
-  MAIN_PYMONGO_VERSION: $PYMONGO_4_17
+  MAIN_MONGODB_VERSION: $MONGODB_9_0
+  MAIN_PYMONGO_VERSION: $PYMONGO_4_20
 
 jobs:
   linting:
@@ -70,6 +72,9 @@ jobs:
           - python-version: "3.14"
             MONGODB: $MONGODB_8_0
             PYMONGO: $PYMONGO_4_17
+          - python-version: "3.14"
+            MONGODB: $MONGODB_9_0
+            PYMONGO: $PYMONGO_4_20
     steps:
     - uses: actions/checkout@v6
     - name: Set up Python ${{ matrix.python-version }}

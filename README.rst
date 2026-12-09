@@ -42,10 +42,11 @@ an `API reference <https://mongoengine-odm.readthedocs.io/apireference.html>`_.
 
 Supported MongoDB Versions
 ==========================
-MongoEngine is currently tested against MongoDB v4.4, v5.0, v6.0, v7.0 and
-v8.0. Future versions should be supported as well, but aren't actively tested
-at the moment. Make sure to open an issue or submit a pull request if you
-experience any problems with more recent MongoDB versions.
+MongoEngine is currently tested against MongoDB v4.4, v5.0, v6.0, v7.0, v8.0
+and v9.0. MongoDB v9.0 requires PyMongo 4.18 or newer. Future versions should
+be supported as well, but aren't actively tested at the moment. Make sure to
+open an issue or submit a pull request if you experience any problems with
+more recent MongoDB versions.
 
 Installation
 ============
