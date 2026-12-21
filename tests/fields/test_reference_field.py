@@ -163,6 +163,24 @@ class TestReferenceField(MongoDBTestCase):
         obj = Product.objects.get(company=None)
         assert obj == me
 
+    def test_reference_with_embedded_primary_key(self):
+        class ArticleKey(EmbeddedDocument):
+            slug = StringField()
+            revision = IntField(db_field="rev")
+
+        class Article(Document):
+            id = EmbeddedDocumentField(ArticleKey, primary_key=True)
+
+        class Bookmark(Document):
+            article = ReferenceField(Article)
+
+        key = ArticleKey(slug="intro", revision=2)
+        article = Article(id=key).save()
+        bookmark = Bookmark(article=article).save()
+
+        saved = Bookmark.objects.get(id=bookmark.id)
+        assert saved.article.pk == key
+
     def test_reference_query_conversion(self):
         """Ensure that ReferenceFields can be queried using objects and values
         of the type of the primary key of the referenced object.

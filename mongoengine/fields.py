@@ -1260,7 +1260,14 @@ class ReferenceField(BaseField):
             value, (DBRef, Document, EmbeddedDocument)
         ):
             collection = self.document_type._get_collection_name()
-            value = DBRef(collection, self.document_type.id.to_python(value))
+            id_field = self.document_type.id
+            # PyMongo uses DBRef.id directly in the query. Keep embedded keys
+            # in their stored form, including field names and order.
+            if not isinstance(
+                id_field, (EmbeddedDocumentField, GenericEmbeddedDocumentField)
+            ):
+                value = id_field.to_python(value)
+            value = DBRef(collection, value)
         return value
 
     def prepare_query_value(self, op, value):
