@@ -182,7 +182,7 @@ def query(_doc_cls=None, **kwargs):
                     value = field.prepare_query_value(op, value)
                 value = {"$elemMatch": value}
             elif op in CUSTOM_OPERATORS:
-                NotImplementedError(
+                raise NotImplementedError(
                     'Custom method "%s" has not ' "been implemented" % op
                 )
             elif op not in STRING_OPERATORS:
