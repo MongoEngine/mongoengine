@@ -478,11 +478,7 @@ class LazyReference(DBRef):
     def __getattr__(self, name):
         if not object.__getattribute__(self, "passthrough"):
             raise AttributeError()
-        document = self.fetch()
-        try:
-            return document[name]
-        except KeyError:
-            raise AttributeError()
+        return getattr(self.fetch(), name)
 
     def __repr__(self):
         return f"<LazyReference({self.document_type}, {self.pk!r})>"
