@@ -7,6 +7,35 @@ from mongoengine.context_managers import query_counter
 from tests.utils import MongoDBTestCase
 
 
+def test_lazy_reference_cached_document_passthrough():
+    class Animal(Document):
+        name = StringField()
+
+        def greet(self, visitor):
+            return f"{self.name} greets {visitor}"
+
+        @property
+        def display_name(self):
+            return self.name.upper()
+
+    animal = Animal(id=ObjectId(), name="Leopard")
+    ref = LazyReference(Animal, animal.pk, cached_doc=animal, passthrough=True)
+
+    assert ref.name == ref["name"] == "Leopard"
+    assert ref.greet("Sam") == "Leopard greets Sam"
+    assert ref.display_name == "LEOPARD"
+    with pytest.raises(AttributeError):
+        ref.missing
+    with pytest.raises(KeyError):
+        ref["greet"]
+
+    disabled = LazyReference(Animal, animal.pk, cached_doc=animal, passthrough=False)
+    with pytest.raises(AttributeError):
+        disabled.greet
+    with pytest.raises(KeyError):
+        disabled["name"]
+
+
 class TestLazyReferenceField(MongoDBTestCase):
     def test_lazy_reference_config(self):
         # Make sure ReferenceField only accepts a document class or a string
