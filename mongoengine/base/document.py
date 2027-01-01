@@ -872,9 +872,15 @@ class BaseDocument:
 
         # Apply field-name / db-field conversion
         for field_name, field in fields.items():
-            field.set_auto_dereferencing(
-                _auto_dereference
-            )  # align the field's auto-dereferencing with the document's
+            if not _auto_dereference:
+                field.set_auto_dereferencing(False)
+            elif not field._auto_dereference:
+                # Enable dereferencing for this instance without changing
+                # the class-level default of fields such as DictField.
+                if fields is cls._fields:
+                    fields = fields.copy()
+                field = fields[field_name] = copy.copy(field)
+                field.set_auto_dereferencing(True)
             if field.db_field in data:
                 value = data[field.db_field]
                 try:
@@ -900,7 +906,7 @@ class BaseDocument:
 
         obj = cls(__auto_convert=False, _created=created, **data)
         obj._has_change_tracking_baseline = True
-        if not _auto_dereference:
+        if fields is not cls._fields:
             obj._fields = fields
 
         return obj
