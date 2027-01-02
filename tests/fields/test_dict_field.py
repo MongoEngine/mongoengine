@@ -198,9 +198,27 @@ class TestDictField(MongoDBTestCase):
         }
         assert doc.field == expected
 
-        Doc.objects.first()
+        loaded = Doc.objects.first()
+        raw = Doc.objects.no_dereference().first()
+
+        assert isinstance(loaded.field, ToEmbedChild)
+        assert raw.field == expected
         assert Doc.field._auto_dereference is False
+        assert doc.field == expected
         assert Doc(field=doc_dump_as_dict).field == expected
+
+    def test_loading_nested_dictfields_preserves_their_defaults(self):
+        class Doc(Document):
+            mapping = DictField(DictField())
+            items = ListField(DictField())
+
+        data = {"mapping": {"key": {"n": 1}}, "items": [{"n": 2}]}
+        loaded = Doc._from_son(data)
+
+        assert loaded.mapping == data["mapping"]
+        assert loaded.items == data["items"]
+        assert Doc.mapping.field._auto_dereference is False
+        assert Doc.items.field._auto_dereference is False
 
     def test_dictfield_dump_document_no_inheritance(self):
         """Ensure a DictField can handle another document's dump."""

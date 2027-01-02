@@ -288,6 +288,13 @@ store; in this situation a :class:`~mongoengine.fields.DictField` is appropriate
 Dictionaries can store complex data, other dictionaries, lists, references to
 other objects, so are the most flexible field type available.
 
+When you assign a document's ``to_mongo()`` dictionary to a
+:class:`~mongoengine.fields.DictField` on a new document, it stays a dictionary
+even if it contains a ``_cls`` key. By default, a query can turn such a dictionary
+back into a document when you access the field. This only affects the query
+results. Use :meth:`~mongoengine.queryset.QuerySet.no_dereference` to keep the
+dictionary in the results as well.
+
 Reference fields
 ----------------
 References may be stored to other documents in the database using the
