@@ -1,4 +1,3 @@
-import copy
 import warnings
 from functools import partial
 
@@ -864,17 +863,16 @@ class BaseDocument:
 
         errors_dict = {}
 
-        fields = cls._fields
-        if not _auto_dereference:
-            # if auto_deref is turned off, we copy the fields so
-            # we can mutate the auto_dereference of the fields
-            fields = copy.deepcopy(fields)
-
         # Apply field-name / db-field conversion
-        for field_name, field in fields.items():
-            field.set_auto_dereferencing(
-                _auto_dereference
-            )  # align the field's auto-dereferencing with the document's
+        fields = cls._fields
+        for field_name, class_field in cls._fields.items():
+            field = class_field._with_auto_dereference(_auto_dereference)
+            if field is not class_field:
+                # Only allocate an instance mapping when a field needs an override.
+                if fields is cls._fields:
+                    fields = fields.copy()
+                fields[field_name] = field
+
             if field.db_field in data:
                 value = data[field.db_field]
                 try:
@@ -900,7 +898,7 @@ class BaseDocument:
 
         obj = cls(__auto_convert=False, _created=created, **data)
         obj._has_change_tracking_baseline = True
-        if not _auto_dereference:
+        if fields is not cls._fields:
             obj._fields = fields
 
         return obj

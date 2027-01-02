@@ -1,4 +1,5 @@
 import contextlib
+import copy
 import operator
 import threading
 import weakref
@@ -139,6 +140,14 @@ class BaseField:
 
     def set_auto_dereferencing(self, value):
         self.__auto_dereference = value
+
+    def _with_auto_dereference(self, enabled):
+        """Apply a query's setting without changing the shared field definition."""
+        if self.__auto_dereference == enabled:
+            return self
+        field = copy.copy(self)
+        field.set_auto_dereferencing(enabled)
+        return field
 
     @property
     def _no_dereference_context_local(self):
@@ -425,10 +434,8 @@ class ComplexBaseField(BaseField):
                 return value
 
         if self.field:
-            self.field.set_auto_dereferencing(self._auto_dereference)
-            value_dict = {
-                key: self.field.to_python(item) for key, item in value.items()
-            }
+            field = self.field._with_auto_dereference(self._auto_dereference)
+            value_dict = {key: field.to_python(item) for key, item in value.items()}
         else:
             Document = _import_class("Document")
             value_dict = {}
